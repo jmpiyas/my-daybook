@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>My Day Book</title></head>
+<body>
+  <h2>Add Entry</h2>
+  <input id="title" placeholder="Title"><br>
+  <textarea id="content" placeholder="Content"></textarea><br>
+  <button onclick="addEntry()">Save</button>
+  <ul id="list"></ul>
+
+  <script>
+    // During local testing, use localhost; after deployment, change to the cloud address
+    const API = 'http://localhost:5000/api/entries';
+
+    async function loadEntries() {
+      const res = await fetch(API);
+      const data = await res.json();
+      document.getElementById('list').innerHTML = data.map(e =>
+        `<li><b>${e.title}</b> — ${new Date(e.date).toLocaleDateString()}<br>${e.content}</li>`
+      ).join('');
+    }
+
+    async function addEntry() {
+      const title = document.getElementById('title').value;
+      const content = document.getElementById('content').value;
+      if (!title || !content) return;
+      await fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, content })
+      });
+      loadEntries();
+    }
+
+    loadEntries();
+  </script>
+</body>
+</html>
